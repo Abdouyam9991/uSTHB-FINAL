@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background-color: #F2F2F2; /* نفس لون الخلفية عندك */
+    }
+
+    body {
+        /* يجعل الصفحة تمتد تحت الـ notch في iPhone */
+        padding-top: env(safe-area-inset-top);
+    }
+</style>
+    <link rel="apple-touch-icon" href="icon.jpg.jpg">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon.jpg.jpg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="اسم موقعك">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بطاقة الطالب - Portail Etudiant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+
+        /* جعل الصفحة في وضع ملء الشاشة */
+        html {
+            overflow: hidden;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: url(bitakati.jpg.JPG);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+
+            /* ✅ الحل الأمثل لمشكلة الفراغ الأبيض */
+            padding-top: env(safe-area-inset-top);
+        }
+
+        .card-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Home Page Styles */
+        .home-page {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            height: 100%;
+            border-radius: ;
+            overflow: hidden;
+        }
+
+        .home-page.active {
+            display: block;
+        }
+
+        .home-page img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 30px;
+        }
+
+        /* Cards Page Styles */
+        .card-wrapper {
+            display: none;
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            height: 100%;
+            touch-action: pan-y;
+            perspective: 2000px;
+        }
+
+        .card-wrapper.active {
+            display: block;
+        }
+
+        .card {
+            width: 99%;
+            height: 80%;
+            background: #fcfdfe;
+            border-radius: 30px;
+            position: absolute;
+            transition: transform 0.6s ease;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            will-change: transform;
+        }
+
+        .card.front {
+            z-index: 2;
+            transform: rotateY(0deg);
+        }
+
+        .card.back {
+            z-index: 1;
+            transform: rotateY(180deg);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 30px;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        /* Profile Page Styles */
+        .profile-page {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            height: 100%;
+            background: #f5f5f5;
+            border-radius: 30px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .profile-page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: #1e7bbf;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-icon {
+            width: 60px;
+            height: 60px;
+            stroke: white;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .profile-info {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .profile-details {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .profile-menu {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .profile-menu-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .profile-menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Bottom Navigation */
+       .bottom-nav {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    padding: 13px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-radius: 30px 30px 0 0;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+    margin-left: 10px;  /* 🔹 فراغ على اليسار */
+    margin-right: 10px; /* 🔹 فراغ على اليمين */
+    /* إزالة margin-bottom إذا كان موجود */
+}
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 10px 25px;
+            border-radius: 7px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active {
+            background: #10b981b4;
+        }
+
+        .nav-item:hover {
+            background: rgba(16, 185, 129, 0.3);
+        }
+
+        .nav-item.active:hover {
+            background: #10b981b4;
+        }
+
+        .nav-icon {
+            width: 70px;
+            height: 25px;
+            stroke: white;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .nav-text {
+            color: white;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="home-page active" id="homePage">
+            <img src="home.jpg.jpg" alt="الصفحة الرئيسية">
+        </div>
+
+        <div class="card-wrapper" id="cardWrapper">
+            <div class="card front" id="frontCard">
+                <img src="front.jpg.JPG" alt="بطاقة الطالب - الوجه الأمامي">
+            </div>
+            <div class="card back" id="backCard">
+                <img src="back.jpg.JPG" alt="بطاقة الطالب - الوجه الخلفي">
+            </div>
+        </div>
+
+        <div class="profile-page" id="profilePage">
+            <div class="profile-avatar">
+                <svg class="profile-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="7" r="4"></circle>
+                    <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
+                </svg>
+            </div><
+            <div class="profile-info">
+                <div class="profile-name">حسابي</div>
+                <div class="profile-details">Yamoune Abdallah</div>
+            </div>
+            <div class="profile-menu">
+                <div class="profile-menu-item">المعلومات الشخصية</div>
+                <div class="profile-menu-item">الإعدادات</div>
+                <div class="profile-menu-item">المساعدة والدعم</div>
+                <div class="profile-menu-item">تسجيل الخروج</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" data-page="home">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+            <span class="nav-text">الرئيسية</span>
+        </div>
+
+        <div class="nav-item" data-page="cards">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="7" y1="8" x2="17" y2="8"></line>
+                <line x1="7" y1="12" x2="17" y2="12"></line>
+                <line x1="7" y1="16" x2="13" y2="16"></line>
+            </svg>
+            <span class="nav-text">بطاقاتي</span>
+        </div>
+
+        <div class="nav-item" data-page="profile">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="7" r="4"></circle>
+                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
+            </svg>
+            <span class="nav-text">حسابي</span>
+        </div>
+    </div>
+
+    <script>
+    const wrapper = document.getElementById('cardWrapper');
+    const frontCard = document.getElementById('frontCard');
+    const backCard = document.getElementById('backCard');
+    const homePage = document.getElementById('homePage');
+    const profilePage = document.getElementById('profilePage');
+    const navItems = document.querySelectorAll('.nav-item');
+    
+    let startX = 0;
+    let currentX = 0;
+    let isDragging = false;
+    let isFlipped = false;
+
+    // Navigation
+    navItems.forEach((item) => {
+        item.addEventListener('click', () => {
+            const page = item.getAttribute('data-page');
+            navItems.forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+
+            homePage.classList.remove('active');
+            wrapper.classList.remove('active');
+            profilePage.classList.remove('active');
+
+            if (page === 'home') {
+                homePage.classList.add('active');
+            } else if (page === 'cards') {
+                wrapper.classList.add('active');
+            } else if (page === 'profile') {
+                profilePage.classList.add('active');
+            }
+        });
+    });
+
+    function flipCard(direction) {
+        if (direction === 'forward' && !isFlipped) {
+            frontCard.style.transform = 'rotateY(-180deg)';
+            backCard.style.transform = 'rotateY(0deg)';
+            isFlipped = true;
+        } else if (direction === 'backward' && isFlipped) {
+            frontCard.style.transform = 'rotateY(0deg)';
+            backCard.style.transform = 'rotateY(180deg)';
+            isFlipped = false;
+        }
+    }
+
+    wrapper.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        isDragging = true;
+    });
+
+    wrapper.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        currentX = e.touches[0].clientX;
+    });
+
+    wrapper.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+
+        const diffX = currentX - startX;
+
+        if (Math.abs(diffX) > 80) {
+            if (diffX < 0 && !isFlipped) {
+                flipCard('forward');
+            } else if (diffX > 0 && isFlipped) {
+                flipCard('backward');
+            }
+        }
+
+        startX = 0;
+        currentX = 0;
+    });
+
+    wrapper.addEventListener('mousedown', (e) => {
+        startX = e.clientX;
+        isDragging = true;
+    });
+
+    wrapper.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        currentX = e.clientX;
+    });
+
+    wrapper.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+
+        const diffX = currentX - startX;
+
+        if (Math.abs(diffX) > 80) {
+            if (diffX < 0 && !isFlipped) {
+                flipCard('forward');
+            } else if (diffX > 0 && isFlipped) {
+                flipCard('backward');
+            }
+        }
+
+        startX = 0;
+        currentX = 0;
+    });
+
+    wrapper.addEventListener('mouseleave', () => {
+        isDragging = false;
+        startX = 0;
+        currentX = 0;
+    });
+    </script>
+</body>
+</html>
